@@ -1,5 +1,6 @@
 package com.graduation.Kotaby.DTO;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.graduation.Kotaby.entity.primary.User;
 import com.graduation.Kotaby.entity.primary.UserDetails;
 
@@ -9,6 +10,7 @@ public class UserDTO {
 
     private Long id;
     private String userName;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private String email;
     private String image;
@@ -23,7 +25,6 @@ public class UserDTO {
     public UserDTO(User user, UserDetails userDetails) {
         this.id = user.getId();
         this.userName = user.getUserName();
-        this.password = user.getPassword();
         this.email = user.getEmail();
         this.image = userDetails.getImage();
         this.dateOfBirth = userDetails.getDateOfBirth();

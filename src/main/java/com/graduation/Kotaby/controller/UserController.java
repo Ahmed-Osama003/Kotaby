@@ -51,19 +51,17 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<UserDTO> saveUser(@RequestBody UserDTO userDTO) {
+    public ResponseEntity<?> saveUser(@RequestBody UserDTO userDTO) {
         userDTO.setId(null);
-        System.out.println(userDTO.getEmail());
         User user = userService.getUserByEmail(userDTO.getEmail());
-        UserDetails userDetails;
         if (user != null) {
-            userDetails = userDetailsService.getUserDetails(user.getId().intValue());
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(new UserDTO(user, userDetails));
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "Email is already registered"));
         }
         user = userDTO.toUser();
         userService.saveUser(user);
         userDTO.setId(user.getId());
-        userDetails = userDTO.toUserDetails();
+        UserDetails userDetails = userDTO.toUserDetails();
         userDetails.setUserId(user.getId());
         userDetailsService.saveUserDetails(userDetails);
         streakService.create(user.getId().intValue());
