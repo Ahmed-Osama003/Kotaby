@@ -4,6 +4,7 @@ import com.graduation.Kotaby.DTO.StreakRequest;
 import com.graduation.Kotaby.entity.primary.Streak;
 import com.graduation.Kotaby.service.StreakService;
 import com.graduation.Kotaby.service.UserService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Date;
@@ -19,6 +20,7 @@ public class StreakController {
         this.userService = userService;
     }
 
+    @PreAuthorize("@accessService.isCurrentUser(#userID)")
     @PostMapping("/update/{userID}")
     public Streak updateStreak(@PathVariable int userID, @RequestBody(required = false) StreakRequest streakRequest) {
         Date date = streakRequest != null ? streakRequest.getDate() : null;
@@ -33,6 +35,7 @@ public class StreakController {
                 .orElseThrow(() -> new RuntimeException("Streak not found for user ID: " + userID));
     }
 
+    @PreAuthorize("@accessService.isCurrentUser(#userID)")
     @GetMapping("/{userID}")
     public Streak getStreak(@PathVariable int userID) {
         return streakService.getStreak(userID)

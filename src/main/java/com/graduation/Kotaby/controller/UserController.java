@@ -12,11 +12,10 @@ import com.graduation.Kotaby.service.UserDetailsService;
 import com.graduation.Kotaby.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -73,6 +72,7 @@ public class UserController {
         return ResponseEntity.ok(new AuthResponse(jwtService.generateToken(user), new UserDTO(user, userDetails)));
     }
 
+    @PreAuthorize("@accessService.isCurrentUser(#userId)")
     @PostMapping("/{userId}/update")
     public ResponseEntity<?> updateUser(@PathVariable int userId, @RequestBody User user) {
         User existingUser = userService.getUser(userId);
@@ -90,17 +90,7 @@ public class UserController {
         return ResponseEntity.ok(new UserDTO(existingUser, userDetails));
     }
 
-    @GetMapping("")
-    public List<UserDTO> getAllUsers() {
-        List<User> users = userService.getUsers();
-        List<UserDetails> userDetails = userDetailsService.getAllUsersDetails();
-        List<UserDTO> userDTOs = new ArrayList<>();
-        for (int i = 0; i < users.size(); i++) {
-            userDTOs.add(new UserDTO(users.get(i), userDetails.get(i)));
-        }
-        return userDTOs;
-    }
-
+    @PreAuthorize("@accessService.isCurrentUser(#id)")
     @GetMapping("/{id}")
     public UserDTO getUser(@PathVariable int id) {
         User user = userService.getUser(id);
@@ -108,6 +98,7 @@ public class UserController {
         return new UserDTO(user, userDetails);
     }
 
+    @PreAuthorize("@accessService.isCurrentUser(#userId)")
     @PostMapping("/{userId}/photo")
     public ResponseEntity<String> updateUserPhoto(@PathVariable Long userId, @RequestPart("file") MultipartFile file) {
         String imageUrl = userDetailsService.updateProfilePhoto(userId, file);

@@ -14,7 +14,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -122,13 +121,12 @@ class UserControllerTest {
     }
 
     @Test
-    void userListDoesNotReturnPasswords() throws Exception {
-        when(userService.getUsers()).thenReturn(List.of(user));
-        when(userDetailsService.getAllUsersDetails()).thenReturn(List.of(new UserDetails()));
+    void getUserDoesNotReturnPassword() throws Exception {
+        when(userService.getUser(1)).thenReturn(user);
 
-        mockMvc.perform(get("/users"))
+        mockMvc.perform(get("/users/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].email").value(EMAIL))
-                .andExpect(jsonPath("$[0].password").doesNotExist());
+                .andExpect(jsonPath("$.email").value(EMAIL))
+                .andExpect(jsonPath("$.password").doesNotExist());
     }
 }

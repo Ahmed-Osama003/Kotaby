@@ -3,9 +3,11 @@ package com.graduation.Kotaby.config;
 import com.graduation.Kotaby.controller.QuranController;
 import com.graduation.Kotaby.controller.UserController;
 import com.graduation.Kotaby.entity.primary.User;
+import com.graduation.Kotaby.service.AccessService;
 import com.graduation.Kotaby.service.JwtService;
 import com.graduation.Kotaby.service.MemorizationService;
 import com.graduation.Kotaby.service.StreakService;
+import com.graduation.Kotaby.service.TaskService;
 import com.graduation.Kotaby.service.UserDetailsService;
 import com.graduation.Kotaby.service.UserService;
 import com.graduation.Kotaby.service.WordsService;
@@ -40,7 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(controllers = {UserController.class, QuranController.class},
         properties = {"jwt.secret=test-secret-that-is-long-enough-123", "jwt.expiration=1h"})
-@Import({SecurityConfig.class, JwtService.class})
+@Import({SecurityConfig.class, JwtService.class, AccessService.class})
 class SecurityConfigTest {
 
     @Autowired
@@ -58,19 +60,20 @@ class SecurityConfigTest {
     @MockitoBean
     private StreakService streakService;
     @MockitoBean
+    private TaskService taskService;
+    @MockitoBean
     private WordsService wordsService;
     @MockitoBean
     private MemorizationService memorizationService;
 
     @Test
     void requestWithoutTokenIsRejected() throws Exception {
-        mockMvc.perform(get("/users")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/quran/progress/1")).andExpect(status().isUnauthorized());
     }
 
     @Test
     void requestWithValidTokenIsAccepted() throws Exception {
-        mockMvc.perform(get("/users").header(HttpHeaders.AUTHORIZATION, bearer(jwtService)))
+        mockMvc.perform(get("/quran/progress/1").header(HttpHeaders.AUTHORIZATION, bearer(jwtService)))
                 .andExpect(status().isOk());
     }
 
@@ -85,7 +88,7 @@ class SecurityConfigTest {
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
 
-        mockMvc.perform(get("/users").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+        mockMvc.perform(get("/quran/progress/1").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -95,7 +98,7 @@ class SecurityConfigTest {
                 "another-secret-that-is-long-enough-1".getBytes(StandardCharsets.UTF_8), "HmacSHA256");
         JwtService attacker = new JwtService(new NimbusJwtEncoder(new ImmutableSecret<>(otherKey)), Duration.ofHours(1));
 
-        mockMvc.perform(get("/users").header(HttpHeaders.AUTHORIZATION, bearer(attacker)))
+        mockMvc.perform(get("/quran/progress/1").header(HttpHeaders.AUTHORIZATION, bearer(attacker)))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -108,7 +111,7 @@ class SecurityConfigTest {
 
     @Test
     void preflightRequestDoesNotNeedToken() throws Exception {
-        mockMvc.perform(options("/users")
+        mockMvc.perform(options("/quran/progress/1")
                         .header(HttpHeaders.ORIGIN, "http://localhost:3000")
                         .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
                         .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "Authorization"))

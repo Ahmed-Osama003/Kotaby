@@ -3,6 +3,7 @@ package com.graduation.Kotaby.controller;
 import com.graduation.Kotaby.DTO.AyaResponse;
 import com.graduation.Kotaby.service.MemorizationService;
 import com.graduation.Kotaby.service.WordsService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,6 +26,7 @@ public class QuranController {
         return  wordsService.getAyatByPage(pageNumber);
     }
 
+    @PreAuthorize("@accessService.isCurrentUser(#userID)")
     @GetMapping("/progress/{userID}")
     public int getUserProgress(@PathVariable int userID) {
         return memorizationService.getUserProgress(userID);

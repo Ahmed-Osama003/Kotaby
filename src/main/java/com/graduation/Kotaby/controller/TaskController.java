@@ -5,6 +5,7 @@ import com.graduation.Kotaby.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,6 +18,7 @@ public class TaskController {
     @Autowired
     private TaskService taskService;
 
+    @PreAuthorize("@accessService.isCurrentUser(#userId)")
     @PostMapping("/create-reading-plan")
     public ResponseEntity<List<TaskDTO>> createReadingPlan(
             @RequestParam int userId,
@@ -33,6 +35,7 @@ public class TaskController {
         }
     }
 
+    @PreAuthorize("@accessService.isCurrentUser(#userId)")
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<TaskDTO>> getUserTasks(@PathVariable int userId) {
         try {
@@ -43,6 +46,7 @@ public class TaskController {
         }
     }
 
+    @PreAuthorize("@accessService.ownsTask(#taskId)")
     @PutMapping("/{taskId}/complete")
     public ResponseEntity<TaskDTO> completeTask(@PathVariable int taskId) {
         try {
@@ -53,6 +57,7 @@ public class TaskController {
         }
     }
 
+    @PreAuthorize("@accessService.ownsTask(#taskId)")
     @PutMapping("/{taskId}/progress")
     public ResponseEntity<TaskDTO> updateTaskProgress(
             @PathVariable int taskId,
@@ -65,6 +70,7 @@ public class TaskController {
         }
     }
 
+    @PreAuthorize("@accessService.isCurrentUser(#userId)")
     @DeleteMapping("/user/{userId}")
     public ResponseEntity<Void> deleteUserTasks(@PathVariable int userId) {
         try {
@@ -75,6 +81,7 @@ public class TaskController {
         }
     }
 
+    @PreAuthorize("@accessService.isCurrentUser(#userId)")
     @GetMapping("/user/{userId}/summary")
     public ResponseEntity<TaskSummary> getTaskSummary(@PathVariable int userId) {
         try {
