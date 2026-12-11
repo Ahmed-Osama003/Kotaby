@@ -18,4 +18,8 @@ public interface UserService {
     public List<User> getUsers();
 
     public User getUserByEmail(String email);
+
+    public boolean checkPassword(User user, String password);
+
+    public void changePassword(User user, String newPassword);
 }

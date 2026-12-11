@@ -37,7 +37,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("message", "incorrect email or password"));
         }
-        if (!user.getPassword().equals(userDTO.getPassword())) {
+        if (!userService.checkPassword(user, userDTO.getPassword())) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("message", "incorrect email or password"));
         }
@@ -76,8 +76,11 @@ public class UserController {
                     .body(Map.of("message", "User not found"));
         }
         existingUser.setUserName(user.getUserName());
-        existingUser.setPassword(user.getPassword());
-        userService.saveUser(existingUser);
+        if (user.getPassword() != null && !user.getPassword().isBlank()) {
+            userService.changePassword(existingUser, user.getPassword());
+        } else {
+            userService.updateUser(existingUser);
+        }
         UserDetails userDetails = userDetailsService.getUserDetails(userId);
         return ResponseEntity.ok(new UserDTO(existingUser, userDetails));
     }
@@ -113,8 +116,7 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("message", "User not found"));
         }
-        user.setPassword(resetPasswordRequest.getPassword());
-        userService.saveUser(user);
+        userService.changePassword(user, resetPasswordRequest.getPassword());
         return ResponseEntity.ok("Password reset successfully");
     }
 

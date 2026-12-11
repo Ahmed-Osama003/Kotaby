@@ -54,12 +54,36 @@ class UserControllerTest {
     @Test
     void loginDoesNotReturnPassword() throws Exception {
         when(userService.getUserByEmail(EMAIL)).thenReturn(user);
+        when(userService.checkPassword(user, "secret123")).thenReturn(true);
         when(streakService.getStreak(1)).thenReturn(Optional.of(new Streak()));
 
         mockMvc.perform(post("/users/login").contentType(MediaType.APPLICATION_JSON).content(CREDENTIALS))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value(EMAIL))
                 .andExpect(jsonPath("$.password").doesNotExist());
+    }
+
+    @Test
+    void loginWithWrongPasswordIsRejected() throws Exception {
+        when(userService.getUserByEmail(EMAIL)).thenReturn(user);
+        when(userService.checkPassword(user, "secret123")).thenReturn(false);
+
+        mockMvc.perform(post("/users/login").contentType(MediaType.APPLICATION_JSON).content(CREDENTIALS))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("incorrect email or password"));
+    }
+
+    @Test
+    void updateWithoutPasswordKeepsTheCurrentOne() throws Exception {
+        when(userService.getUser(1)).thenReturn(user);
+
+        mockMvc.perform(post("/users/1/update").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"userName\": \"new name\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.userName").value("new name"));
+
+        verify(userService).updateUser(user);
+        verify(userService, never()).changePassword(any(), any());
     }
 
     @Test
