@@ -3,6 +3,7 @@ package com.graduation.Kotaby.controller;
 import com.graduation.Kotaby.entity.primary.Streak;
 import com.graduation.Kotaby.entity.primary.User;
 import com.graduation.Kotaby.entity.primary.UserDetails;
+import com.graduation.Kotaby.service.JwtService;
 import com.graduation.Kotaby.service.StreakService;
 import com.graduation.Kotaby.service.UserDetailsService;
 import com.graduation.Kotaby.service.UserService;
@@ -38,27 +39,30 @@ class UserControllerTest {
     private final UserService userService = mock(UserService.class);
     private final UserDetailsService userDetailsService = mock(UserDetailsService.class);
     private final StreakService streakService = mock(StreakService.class);
+    private final JwtService jwtService = mock(JwtService.class);
     private MockMvc mockMvc;
     private User user;
 
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders
-                .standaloneSetup(new UserController(userService, userDetailsService, streakService))
+                .standaloneSetup(new UserController(userService, userDetailsService, streakService, jwtService))
                 .build();
         user = new User("user", "secret123", EMAIL);
         user.setId(1L);
         when(userDetailsService.getUserDetails(1)).thenReturn(new UserDetails());
+        when(jwtService.generateToken(any())).thenReturn("test-token");
     }
 
     @Test
-    void loginDoesNotReturnPassword() throws Exception {
+    void loginReturnsTokenWithoutPassword() throws Exception {
         when(userService.getUserByEmail(EMAIL)).thenReturn(user);
         when(userService.checkPassword(user, "secret123")).thenReturn(true);
         when(streakService.getStreak(1)).thenReturn(Optional.of(new Streak()));
 
         mockMvc.perform(post("/users/login").contentType(MediaType.APPLICATION_JSON).content(CREDENTIALS))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").value("test-token"))
                 .andExpect(jsonPath("$.email").value(EMAIL))
                 .andExpect(jsonPath("$.password").doesNotExist());
     }
@@ -69,7 +73,7 @@ class UserControllerTest {
         when(userService.checkPassword(user, "secret123")).thenReturn(false);
 
         mockMvc.perform(post("/users/login").contentType(MediaType.APPLICATION_JSON).content(CREDENTIALS))
-                .andExpect(status().isNotFound())
+                .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("incorrect email or password"));
     }
 
@@ -95,6 +99,7 @@ class UserControllerTest {
 
         mockMvc.perform(post("/users/register").contentType(MediaType.APPLICATION_JSON).content(CREDENTIALS))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").value("test-token"))
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.password").doesNotExist());
 

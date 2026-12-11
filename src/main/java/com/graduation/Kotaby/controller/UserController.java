@@ -1,10 +1,12 @@
 package com.graduation.Kotaby.controller;
 
+import com.graduation.Kotaby.DTO.AuthResponse;
 import com.graduation.Kotaby.DTO.ResetPasswordRequest;
 import com.graduation.Kotaby.DTO.UserDTO;
 import com.graduation.Kotaby.entity.primary.Streak;
 import com.graduation.Kotaby.entity.primary.User;
 import com.graduation.Kotaby.entity.primary.UserDetails;
+import com.graduation.Kotaby.service.JwtService;
 import com.graduation.Kotaby.service.StreakService;
 import com.graduation.Kotaby.service.UserDetailsService;
 import com.graduation.Kotaby.service.UserService;
@@ -23,22 +25,25 @@ public class UserController {
     private final UserService userService;
     private final UserDetailsService userDetailsService;
     private final StreakService streakService;
+    private final JwtService jwtService;
 
-    public UserController(UserService userService, UserDetailsService userDetailsService, StreakService streakService) {
+    public UserController(UserService userService, UserDetailsService userDetailsService,
+                          StreakService streakService, JwtService jwtService) {
         this.userService = userService;
         this.userDetailsService = userDetailsService;
         this.streakService = streakService;
+        this.jwtService = jwtService;
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> loginUser(@RequestBody UserDTO userDTO) {
         User user = userService.getUserByEmail(userDTO.getEmail());
         if (user == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("message", "incorrect email or password"));
         }
         if (!userService.checkPassword(user, userDTO.getPassword())) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("message", "incorrect email or password"));
         }
         UserDetails userDetails = userDetailsService.getUserDetails(user.getId().intValue());
@@ -47,7 +52,7 @@ public class UserController {
         if (streak == null) {
             streakService.create(user.getId().intValue());
         }
-        return ResponseEntity.ok(new UserDTO(user, userDetails));
+        return ResponseEntity.ok(new AuthResponse(jwtService.generateToken(user), new UserDTO(user, userDetails)));
     }
 
     @PostMapping("/register")
@@ -65,7 +70,7 @@ public class UserController {
         userDetails.setUserId(user.getId());
         userDetailsService.saveUserDetails(userDetails);
         streakService.create(user.getId().intValue());
-        return ResponseEntity.ok(new UserDTO(user, userDetails));
+        return ResponseEntity.ok(new AuthResponse(jwtService.generateToken(user), new UserDTO(user, userDetails)));
     }
 
     @PostMapping("/{userId}/update")
