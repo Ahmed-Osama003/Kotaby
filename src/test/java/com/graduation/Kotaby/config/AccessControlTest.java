@@ -98,7 +98,7 @@ class AccessControlTest {
         mockMvc.perform(request(HttpMethod.valueOf(method), url)
                         .header(HttpHeaders.AUTHORIZATION, bearer(otherUser))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+                        .content("{\"userName\": \"user\"}"))
                 .andExpect(status().isForbidden());
 
         verifyNoInteractions(userService, streakService, memorizationService);

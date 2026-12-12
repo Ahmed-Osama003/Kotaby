@@ -3,15 +3,25 @@ package com.graduation.Kotaby.DTO;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.graduation.Kotaby.entity.primary.User;
 import com.graduation.Kotaby.entity.primary.UserDetails;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.util.Date;
 
 public class UserDTO {
 
     private Long id;
+    @NotBlank(message = "Please enter your name")
+    @Size(max = 100, message = "Name cannot be longer than 100 characters")
     private String userName;
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @NotBlank(message = "Please enter a password")
+    @Size(min = 8, max = 72, message = "Password must be between 8 and 72 characters")
     private String password;
+    @NotBlank(message = "Please enter your email")
+    @Email(message = "Please enter a valid email address")
+    @Size(max = 255, message = "Email cannot be longer than 255 characters")
     private String email;
     private String image;
     private Date dateOfBirth;

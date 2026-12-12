@@ -1,7 +1,9 @@
 package com.graduation.Kotaby.controller;
 
 import com.graduation.Kotaby.DTO.AuthResponse;
+import com.graduation.Kotaby.DTO.LoginRequest;
 import com.graduation.Kotaby.DTO.ResetPasswordRequest;
+import com.graduation.Kotaby.DTO.UpdateUserRequest;
 import com.graduation.Kotaby.DTO.UserDTO;
 import com.graduation.Kotaby.entity.primary.Streak;
 import com.graduation.Kotaby.entity.primary.User;
@@ -11,6 +13,7 @@ import com.graduation.Kotaby.service.JwtService;
 import com.graduation.Kotaby.service.StreakService;
 import com.graduation.Kotaby.service.UserDetailsService;
 import com.graduation.Kotaby.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -36,13 +39,13 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> loginUser(@RequestBody UserDTO userDTO) {
-        User user = userService.getUserByEmail(userDTO.getEmail());
+    public ResponseEntity<?> loginUser(@Valid @RequestBody LoginRequest loginRequest) {
+        User user = userService.getUserByEmail(loginRequest.email());
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("message", "incorrect email or password"));
         }
-        if (!userService.checkPassword(user, userDTO.getPassword())) {
+        if (!userService.checkPassword(user, loginRequest.password())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("message", "incorrect email or password"));
         }
@@ -56,7 +59,7 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> saveUser(@RequestBody UserDTO userDTO) {
+    public ResponseEntity<?> saveUser(@Valid @RequestBody UserDTO userDTO) {
         userDTO.setId(null);
         User user = userService.getUserByEmail(userDTO.getEmail());
         if (user != null) {
@@ -75,15 +78,15 @@ public class UserController {
 
     @PreAuthorize("@accessService.isCurrentUser(#userId)")
     @PostMapping("/{userId}/update")
-    public ResponseEntity<?> updateUser(@PathVariable int userId, @RequestBody User user) {
+    public ResponseEntity<?> updateUser(@PathVariable int userId, @Valid @RequestBody UpdateUserRequest request) {
         User existingUser = userService.getUser(userId);
         if (existingUser == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("message", "User not found"));
         }
-        existingUser.setUserName(user.getUserName());
-        if (user.getPassword() != null && !user.getPassword().isBlank()) {
-            userService.changePassword(existingUser, user.getPassword());
+        existingUser.setUserName(request.userName());
+        if (request.password() != null && !request.password().isEmpty()) {
+            userService.changePassword(existingUser, request.password());
         } else {
             userService.updateUser(existingUser);
         }
@@ -110,7 +113,7 @@ public class UserController {
     }
 
     @PostMapping("/reset-password")
-    public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordRequest resetPasswordRequest) {
+    public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest resetPasswordRequest) {
         User user = userService.getUserByEmail(resetPasswordRequest.getEmail());
         if (user  == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
