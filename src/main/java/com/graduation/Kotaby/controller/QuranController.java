@@ -3,6 +3,8 @@ package com.graduation.Kotaby.controller;
 import com.graduation.Kotaby.DTO.AyaResponse;
 import com.graduation.Kotaby.service.MemorizationService;
 import com.graduation.Kotaby.service.WordsService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,7 +24,7 @@ public class QuranController {
         this.memorizationService = memorizationService;
     }
     @GetMapping("/page/{pageNumber}")
-    public List<AyaResponse> getAyatByPage(@PathVariable int pageNumber) {
+    public List<AyaResponse> getAyatByPage(@PathVariable @Min(value = 1, message = "Page number must be between 1 and 604") @Max(value = 604, message = "Page number must be between 1 and 604") int pageNumber) {
         return  wordsService.getAyatByPage(pageNumber);
     }
 

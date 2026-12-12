@@ -1,8 +1,9 @@
 package com.graduation.Kotaby.controller;
 
 import com.graduation.Kotaby.DTO.TaskDTO;
-import com.graduation.Kotaby.exception.BadRequestException;
 import com.graduation.Kotaby.service.TaskService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,11 +23,8 @@ public class TaskController {
     @PostMapping("/create-reading-plan")
     public ResponseEntity<List<TaskDTO>> createReadingPlan(
             @RequestParam int userId,
-            @RequestParam int days) {
-        if (days <= 0) {
-            throw new BadRequestException("Days must be greater than zero");
-        }
-
+            @RequestParam @Min(value = 1, message = "The plan must be at least 1 day")
+            @Max(value = 604, message = "The plan cannot be longer than 604 days") int days) {
         List<TaskDTO> tasks = taskService.createQuranReadingPlan(userId, days);
         return ResponseEntity.ok(tasks);
     }
@@ -49,7 +47,8 @@ public class TaskController {
     @PutMapping("/{taskId}/progress")
     public ResponseEntity<TaskDTO> updateTaskProgress(
             @PathVariable int taskId,
-            @RequestParam int progress) {
+            @RequestParam @Min(value = 0, message = "Progress must be between 0 and 100")
+            @Max(value = 100, message = "Progress must be between 0 and 100") int progress) {
         TaskDTO task = taskService.updateTaskProgress(taskId, progress);
         return ResponseEntity.ok(task);
     }

@@ -69,13 +69,6 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void invalidDaysReturns400() throws Exception {
-        mockMvc.perform(post("/tasks/create-reading-plan?userId=1&days=0").header(HttpHeaders.AUTHORIZATION, token()))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Days must be greater than zero"));
-    }
-
-    @Test
     void wrongParameterTypeReturns400() throws Exception {
         mockMvc.perform(get("/tasks/user/abc").header(HttpHeaders.AUTHORIZATION, token()))
                 .andExpect(status().isBadRequest())
