@@ -5,6 +5,7 @@ import com.graduation.Kotaby.entity.primary.Streak;
 import com.graduation.Kotaby.exception.NotFoundException;
 import com.graduation.Kotaby.service.StreakService;
 import com.graduation.Kotaby.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,15 +24,12 @@ public class StreakController {
 
     @PreAuthorize("@accessService.isCurrentUser(#userID)")
     @PostMapping("/update/{userID}")
-    public Streak updateStreak(@PathVariable int userID, @RequestBody(required = false) StreakRequest streakRequest) {
-        Date date = streakRequest != null ? streakRequest.getDate() : null;
-        int lastSurah = streakRequest != null ? streakRequest.getLastSurah() : 0;
-        int lastAyah = streakRequest != null ? streakRequest.getLastAyah() : 0;
-        if (date == null) {
-            date = new Date();
-        }
+    public Streak updateStreak(@PathVariable int userID, @Valid @RequestBody(required = false) StreakRequest streakRequest) {
+        Date date = streakRequest != null && streakRequest.getDate() != null ? streakRequest.getDate() : new Date();
         streakService.update(userID, date);
-        userService.updateLastRead(userID, lastSurah, lastAyah);
+        if (streakRequest != null && streakRequest.getLastSurah() != null && streakRequest.getLastAyah() != null) {
+            userService.updateLastRead(userID, streakRequest.getLastSurah(), streakRequest.getLastAyah());
+        }
         return streakService.getStreak(userID)
                 .orElseThrow(() -> new NotFoundException("Streak not found"));
     }

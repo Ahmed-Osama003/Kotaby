@@ -1,10 +1,17 @@
 package com.graduation.Kotaby.DTO;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+
 import java.util.Date;
 
 public class StreakRequest {
     private Date date;
+    @Min(value = 1, message = "Surah number must be between 1 and 114")
+    @Max(value = 114, message = "Surah number must be between 1 and 114")
     private Integer lastSurah;
+    @Min(value = 1, message = "Ayah number must be between 1 and 286")
+    @Max(value = 286, message = "Ayah number must be between 1 and 286")
     private Integer lastAyah;
 
     public StreakRequest() {
