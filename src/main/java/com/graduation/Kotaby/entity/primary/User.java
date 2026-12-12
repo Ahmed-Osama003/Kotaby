@@ -16,7 +16,7 @@ public class User {
     private String userName;
     @Column(name = "password")
     private String password;
-    @Column(name = "email")
+    @Column(name = "email", unique = true)
     private String email;
     @Column(name = "last_surah")
     private int lastSurah;

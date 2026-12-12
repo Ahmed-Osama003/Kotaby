@@ -1,9 +1,9 @@
 package com.graduation.Kotaby.controller;
 
 import com.graduation.Kotaby.DTO.TaskDTO;
+import com.graduation.Kotaby.exception.BadRequestException;
 import com.graduation.Kotaby.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -23,38 +23,26 @@ public class TaskController {
     public ResponseEntity<List<TaskDTO>> createReadingPlan(
             @RequestParam int userId,
             @RequestParam int days) {
-        try {
-            if (days <= 0) {
-                return ResponseEntity.badRequest().build();
-            }
-
-            List<TaskDTO> tasks = taskService.createQuranReadingPlan(userId, days);
-            return ResponseEntity.ok(tasks);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        if (days <= 0) {
+            throw new BadRequestException("Days must be greater than zero");
         }
+
+        List<TaskDTO> tasks = taskService.createQuranReadingPlan(userId, days);
+        return ResponseEntity.ok(tasks);
     }
 
     @PreAuthorize("@accessService.isCurrentUser(#userId)")
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<TaskDTO>> getUserTasks(@PathVariable int userId) {
-        try {
-            List<TaskDTO> tasks = taskService.getUserTasksAsDTO(userId);
-            return ResponseEntity.ok(tasks);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        List<TaskDTO> tasks = taskService.getUserTasksAsDTO(userId);
+        return ResponseEntity.ok(tasks);
     }
 
     @PreAuthorize("@accessService.ownsTask(#taskId)")
     @PutMapping("/{taskId}/complete")
     public ResponseEntity<TaskDTO> completeTask(@PathVariable int taskId) {
-        try {
-            TaskDTO task = taskService.completeTask(taskId);
-            return ResponseEntity.ok(task);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        TaskDTO task = taskService.completeTask(taskId);
+        return ResponseEntity.ok(task);
     }
 
     @PreAuthorize("@accessService.ownsTask(#taskId)")
@@ -62,43 +50,31 @@ public class TaskController {
     public ResponseEntity<TaskDTO> updateTaskProgress(
             @PathVariable int taskId,
             @RequestParam int progress) {
-        try {
-            TaskDTO task = taskService.updateTaskProgress(taskId, progress);
-            return ResponseEntity.ok(task);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        TaskDTO task = taskService.updateTaskProgress(taskId, progress);
+        return ResponseEntity.ok(task);
     }
 
     @PreAuthorize("@accessService.isCurrentUser(#userId)")
     @DeleteMapping("/user/{userId}")
     public ResponseEntity<Void> deleteUserTasks(@PathVariable int userId) {
-        try {
-            taskService.deleteUserTasks(userId);
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        taskService.deleteUserTasks(userId);
+        return ResponseEntity.ok().build();
     }
 
     @PreAuthorize("@accessService.isCurrentUser(#userId)")
     @GetMapping("/user/{userId}/summary")
     public ResponseEntity<TaskSummary> getTaskSummary(@PathVariable int userId) {
-        try {
-            List<TaskDTO> tasks = taskService.getUserTasksAsDTO(userId);
+        List<TaskDTO> tasks = taskService.getUserTasksAsDTO(userId);
 
-            int totalTasks = tasks.size();
-            int completedTasks = (int) tasks.stream().filter(TaskDTO::isCompleted).count();
-            int totalPages = tasks.stream().mapToInt(t -> t.getEndPage() - t.getStartPage() + 1).sum();
-            double completionPercentage = totalTasks > 0 ? (double) completedTasks / totalTasks * 100 : 0;
+        int totalTasks = tasks.size();
+        int completedTasks = (int) tasks.stream().filter(TaskDTO::isCompleted).count();
+        int totalPages = tasks.stream().mapToInt(t -> t.getEndPage() - t.getStartPage() + 1).sum();
+        double completionPercentage = totalTasks > 0 ? (double) completedTasks / totalTasks * 100 : 0;
 
-            TaskSummary summary = new TaskSummary(totalTasks, completedTasks,
-                    totalTasks - completedTasks, totalPages, completionPercentage);
+        TaskSummary summary = new TaskSummary(totalTasks, completedTasks,
+                totalTasks - completedTasks, totalPages, completionPercentage);
 
-            return ResponseEntity.ok(summary);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        return ResponseEntity.ok(summary);
     }
 
     public static class TaskSummary {

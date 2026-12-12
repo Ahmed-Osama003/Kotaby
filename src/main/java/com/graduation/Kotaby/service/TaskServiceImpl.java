@@ -1,6 +1,8 @@
 package com.graduation.Kotaby.service;
 
 import com.graduation.Kotaby.DTO.TaskDTO;
+import com.graduation.Kotaby.exception.BadRequestException;
+import com.graduation.Kotaby.exception.NotFoundException;
 import com.graduation.Kotaby.entity.primary.Task;
 import com.graduation.Kotaby.entity.primary.User;
 import com.graduation.Kotaby.repository.TaskDAO;
@@ -60,7 +62,7 @@ public class TaskServiceImpl implements TaskService {
 
         User user = userService.getUser(userId);
         if (user == null) {
-            throw new RuntimeException("User not found with id: " + userId);
+            throw new NotFoundException("User not found");
         }
 
         if (hasUserTasks(userId)) {
@@ -118,7 +120,7 @@ public class TaskServiceImpl implements TaskService {
     public TaskDTO completeTask(int taskId) {
         Task task = taskDAO.getTask(taskId);
         if (task == null) {
-            throw new RuntimeException("Task not found with id: " + taskId);
+            throw new NotFoundException("Task not found");
         }
 
         task.setProgress(100);
@@ -134,11 +136,11 @@ public class TaskServiceImpl implements TaskService {
     public TaskDTO updateTaskProgress(int taskId, int progress) {
         Task task = taskDAO.getTask(taskId);
         if (task == null) {
-            throw new RuntimeException("Task not found with id: " + taskId);
+            throw new NotFoundException("Task not found");
         }
 
         if (progress < 0 || progress > 100) {
-            throw new RuntimeException("Progress must be between 0 and 100");
+            throw new BadRequestException("Progress must be between 0 and 100");
         }
 
         task.setProgress(progress);

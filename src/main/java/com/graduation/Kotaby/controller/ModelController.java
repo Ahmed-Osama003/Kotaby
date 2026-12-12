@@ -4,13 +4,13 @@ import com.graduation.Kotaby.service.CheckerService;
 import com.graduation.Kotaby.service.MemorizationService;
 import com.graduation.Kotaby.service.ModelService;
 import com.graduation.Kotaby.service.WordsService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -45,42 +45,28 @@ public class ModelController {
     public ResponseEntity<?> transcribeAudio(
             @RequestParam("file") MultipartFile audioFile,
             @RequestParam("id") int userID,
-            @RequestParam("page") int page) {
-        try {
-            String text = modelService.audioToText(audioFile);
-            List<String> userWords = Arrays.asList(text.split(" "));
-            List<String> pageWords = wordsService.getWordsByPage(page);
-            
-            List<String> result = checkerService.check(userWords, pageWords, userID, page);
-            
-            Map<String, Object> response = new HashMap<>();
-            response.put("transcription", text);
-            response.put("result", result);
-            
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            Map<String, String> errorResponse = new HashMap<>();
-            errorResponse.put("error", "Error processing audio file: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                                .body(errorResponse);
-        }
+            @RequestParam("page") int page) throws IOException {
+        String text = modelService.audioToText(audioFile);
+        List<String> userWords = Arrays.asList(text.split(" "));
+        List<String> pageWords = wordsService.getWordsByPage(page);
+        
+        List<String> result = checkerService.check(userWords, pageWords, userID, page);
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("transcription", text);
+        response.put("result", result);
+        
+        return ResponseEntity.ok(response);
     }
     @PreAuthorize("@accessService.isCurrentUser(#userID)")
     @PostMapping(path = "/save")
     public ResponseEntity<?> saveWork(@RequestParam("id") int userID,
                                       @RequestParam("page") int page,
                                       @RequestParam("last") int lastWord) {
-        try {
-            memorizationService.save(userID, page, lastWord);
-            Map<String, String> response = new HashMap<>();
-            response.put("message", "Work saved successfully");
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            Map<String, String> errorResponse = new HashMap<>();
-            errorResponse.put("error", "Error saving work: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                                .body(errorResponse);
-        }
+        memorizationService.save(userID, page, lastWord);
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Work saved successfully");
+        return ResponseEntity.ok(response);
     }
 }
 

@@ -26,9 +26,11 @@ public class UserDTO {
         this.id = user.getId();
         this.userName = user.getUserName();
         this.email = user.getEmail();
-        this.image = userDetails.getImage();
-        this.dateOfBirth = userDetails.getDateOfBirth();
-        this.nationality = userDetails.getNationality();
+        if (userDetails != null) {
+            this.image = userDetails.getImage();
+            this.dateOfBirth = userDetails.getDateOfBirth();
+            this.nationality = userDetails.getNationality();
+        }
         this.lastSurah = user.getLastSurah();
         this.lastAyah = user.getLastAyah();
     }

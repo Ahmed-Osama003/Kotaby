@@ -73,7 +73,7 @@ public class HadithService {
 
         } catch (Exception e) {
             logger.error("Error fetching hadiths: {}", e.getMessage());
-            return createErrorResponse("Failed to fetch hadiths: " + e.getMessage());
+            return createErrorResponse("Failed to fetch hadiths");
         }
     }
 

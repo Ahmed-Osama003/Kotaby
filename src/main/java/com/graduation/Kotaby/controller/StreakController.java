@@ -2,6 +2,7 @@ package com.graduation.Kotaby.controller;
 
 import com.graduation.Kotaby.DTO.StreakRequest;
 import com.graduation.Kotaby.entity.primary.Streak;
+import com.graduation.Kotaby.exception.NotFoundException;
 import com.graduation.Kotaby.service.StreakService;
 import com.graduation.Kotaby.service.UserService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -32,13 +33,13 @@ public class StreakController {
         streakService.update(userID, date);
         userService.updateLastRead(userID, lastSurah, lastAyah);
         return streakService.getStreak(userID)
-                .orElseThrow(() -> new RuntimeException("Streak not found for user ID: " + userID));
+                .orElseThrow(() -> new NotFoundException("Streak not found"));
     }
 
     @PreAuthorize("@accessService.isCurrentUser(#userID)")
     @GetMapping("/{userID}")
     public Streak getStreak(@PathVariable int userID) {
         return streakService.getStreak(userID)
-                .orElseThrow(() -> new RuntimeException("Streak not found for user ID: " + userID));
+                .orElseThrow(() -> new NotFoundException("Streak not found"));
     }
 }

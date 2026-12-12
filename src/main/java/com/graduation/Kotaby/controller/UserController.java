@@ -6,6 +6,7 @@ import com.graduation.Kotaby.DTO.UserDTO;
 import com.graduation.Kotaby.entity.primary.Streak;
 import com.graduation.Kotaby.entity.primary.User;
 import com.graduation.Kotaby.entity.primary.UserDetails;
+import com.graduation.Kotaby.exception.NotFoundException;
 import com.graduation.Kotaby.service.JwtService;
 import com.graduation.Kotaby.service.StreakService;
 import com.graduation.Kotaby.service.UserDetailsService;
@@ -94,6 +95,9 @@ public class UserController {
     @GetMapping("/{id}")
     public UserDTO getUser(@PathVariable int id) {
         User user = userService.getUser(id);
+        if (user == null) {
+            throw new NotFoundException("User not found");
+        }
         UserDetails userDetails = userDetailsService.getUserDetails(id);
         return new UserDTO(user, userDetails);
     }

@@ -32,9 +32,12 @@ public class StreakDAOImpl implements StreakDAO {
 
     @Override
     public void update(int userId, Date date) {
-        Streak streak = entityManager.createQuery("from Streak where userId=:userID", Streak.class)
-                .setParameter("userID", userId)
-                .getSingleResult();
+        Optional<Streak> existing = getStreak(userId);
+        if (existing.isEmpty()) {
+            create(userId);
+            return;
+        }
+        Streak streak = existing.get();
         LocalDate currentDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         LocalDate lastReadDate = streak.getLastRead().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         long dayDifference = ChronoUnit.DAYS.between(lastReadDate, currentDate);
@@ -53,12 +56,9 @@ public class StreakDAOImpl implements StreakDAO {
 
     @Override
     public Optional<Streak> getStreak(int userId) {
-        Streak streak = entityManager.createQuery("from Streak where userId=:userID", Streak.class)
+        return entityManager.createQuery("from Streak where userId=:userID", Streak.class)
                 .setParameter("userID", userId)
-                .getSingleResult();
-        if (streak == null) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(streak);
+                .getResultStream()
+                .findFirst();
     }
 }

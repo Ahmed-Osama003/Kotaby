@@ -1,6 +1,7 @@
 package com.graduation.Kotaby.service;
 
 import com.graduation.Kotaby.entity.primary.UserDetails;
+import com.graduation.Kotaby.exception.NotFoundException;
 import com.graduation.Kotaby.repository.UserDetailsDAO;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,8 +56,11 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     @Override
     @Transactional
     public String updateProfilePhoto(Long userId, MultipartFile file) {
-        String url = cloudinaryService.uploadImage(file);
         UserDetails userDetails = userDetailsDAO.getUserDetails(userId.intValue());
+        if (userDetails == null) {
+            throw new NotFoundException("User not found");
+        }
+        String url = cloudinaryService.uploadImage(file);
         userDetails.setImage(url);
         userDetailsDAO.updateUserDetails(userDetails);
         return url;
