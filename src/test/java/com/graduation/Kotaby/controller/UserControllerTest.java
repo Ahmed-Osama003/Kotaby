@@ -4,6 +4,7 @@ import com.graduation.Kotaby.entity.primary.Streak;
 import com.graduation.Kotaby.entity.primary.User;
 import com.graduation.Kotaby.entity.primary.UserDetails;
 import com.graduation.Kotaby.service.JwtService;
+import com.graduation.Kotaby.service.PasswordResetService;
 import com.graduation.Kotaby.service.StreakService;
 import com.graduation.Kotaby.service.UserDetailsService;
 import com.graduation.Kotaby.service.UserService;
@@ -39,13 +40,15 @@ class UserControllerTest {
     private final UserDetailsService userDetailsService = mock(UserDetailsService.class);
     private final StreakService streakService = mock(StreakService.class);
     private final JwtService jwtService = mock(JwtService.class);
+    private final PasswordResetService passwordResetService = mock(PasswordResetService.class);
     private MockMvc mockMvc;
     private User user;
 
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders
-                .standaloneSetup(new UserController(userService, userDetailsService, streakService, jwtService))
+                .standaloneSetup(new UserController(userService, userDetailsService, streakService, jwtService,
+                        passwordResetService))
                 .build();
         user = new User("user", "secret123", EMAIL);
         user.setId(1L);

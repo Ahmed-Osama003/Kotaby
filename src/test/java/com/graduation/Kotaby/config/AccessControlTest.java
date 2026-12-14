@@ -10,6 +10,7 @@ import com.graduation.Kotaby.entity.primary.User;
 import com.graduation.Kotaby.service.AccessService;
 import com.graduation.Kotaby.service.CheckerService;
 import com.graduation.Kotaby.service.JwtService;
+import com.graduation.Kotaby.service.PasswordResetService;
 import com.graduation.Kotaby.service.MemorizationService;
 import com.graduation.Kotaby.service.ModelService;
 import com.graduation.Kotaby.service.StreakService;
@@ -54,6 +55,8 @@ class AccessControlTest {
     private JwtService jwtService;
     @MockitoBean
     private UserService userService;
+    @MockitoBean
+    private PasswordResetService passwordResetService;
     @MockitoBean
     private UserDetailsService userDetailsService;
     @MockitoBean

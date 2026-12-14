@@ -42,7 +42,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/users/login", "/users/register", "/users/reset-password").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/users/login", "/users/register",
+                                "/users/forgot-password", "/users/reset-password").permitAll()
                         .requestMatchers(HttpMethod.GET, "/quran/page/*").permitAll()
                         .requestMatchers("/hadith/**").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()

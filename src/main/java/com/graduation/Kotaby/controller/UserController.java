@@ -1,6 +1,7 @@
 package com.graduation.Kotaby.controller;
 
 import com.graduation.Kotaby.DTO.AuthResponse;
+import com.graduation.Kotaby.DTO.ForgotPasswordRequest;
 import com.graduation.Kotaby.DTO.LoginRequest;
 import com.graduation.Kotaby.DTO.ResetPasswordRequest;
 import com.graduation.Kotaby.DTO.UpdateUserRequest;
@@ -10,6 +11,7 @@ import com.graduation.Kotaby.entity.primary.User;
 import com.graduation.Kotaby.entity.primary.UserDetails;
 import com.graduation.Kotaby.exception.NotFoundException;
 import com.graduation.Kotaby.service.JwtService;
+import com.graduation.Kotaby.service.PasswordResetService;
 import com.graduation.Kotaby.service.StreakService;
 import com.graduation.Kotaby.service.UserDetailsService;
 import com.graduation.Kotaby.service.UserService;
@@ -29,13 +31,16 @@ public class UserController {
     private final UserDetailsService userDetailsService;
     private final StreakService streakService;
     private final JwtService jwtService;
+    private final PasswordResetService passwordResetService;
 
     public UserController(UserService userService, UserDetailsService userDetailsService,
-                          StreakService streakService, JwtService jwtService) {
+                          StreakService streakService, JwtService jwtService,
+                          PasswordResetService passwordResetService) {
         this.userService = userService;
         this.userDetailsService = userDetailsService;
         this.streakService = streakService;
         this.jwtService = jwtService;
+        this.passwordResetService = passwordResetService;
     }
 
     @PostMapping("/login")
@@ -112,15 +117,16 @@ public class UserController {
         return ResponseEntity.ok(imageUrl);
     }
 
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        passwordResetService.sendCode(request.email());
+        return ResponseEntity.ok(Map.of("message", "If this email is registered, we sent a reset code to it"));
+    }
+
     @PostMapping("/reset-password")
-    public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest resetPasswordRequest) {
-        User user = userService.getUserByEmail(resetPasswordRequest.getEmail());
-        if (user  == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("message", "User not found"));
-        }
-        userService.changePassword(user, resetPasswordRequest.getPassword());
-        return ResponseEntity.ok("Password reset successfully");
+    public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        passwordResetService.resetPassword(request.getEmail(), request.getCode(), request.getPassword());
+        return ResponseEntity.ok(Map.of("message", "Your password has been reset, you can log in now"));
     }
 
 }

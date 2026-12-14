@@ -7,6 +7,7 @@ import com.graduation.Kotaby.controller.UserController;
 import com.graduation.Kotaby.entity.primary.User;
 import com.graduation.Kotaby.service.AccessService;
 import com.graduation.Kotaby.service.JwtService;
+import com.graduation.Kotaby.service.PasswordResetService;
 import com.graduation.Kotaby.service.StreakService;
 import com.graduation.Kotaby.service.TaskService;
 import com.graduation.Kotaby.service.UserDetailsService;
@@ -45,6 +46,8 @@ class GlobalExceptionHandlerTest {
     private JwtService jwtService;
     @MockitoBean
     private UserService userService;
+    @MockitoBean
+    private PasswordResetService passwordResetService;
     @MockitoBean
     private UserDetailsService userDetailsService;
     @MockitoBean

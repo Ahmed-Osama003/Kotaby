@@ -6,6 +6,7 @@ import com.graduation.Kotaby.entity.primary.User;
 import com.graduation.Kotaby.service.AccessService;
 import com.graduation.Kotaby.service.CheckerService;
 import com.graduation.Kotaby.service.JwtService;
+import com.graduation.Kotaby.service.PasswordResetService;
 import com.graduation.Kotaby.service.MemorizationService;
 import com.graduation.Kotaby.service.ModelService;
 import com.graduation.Kotaby.service.StreakService;
@@ -50,6 +51,8 @@ class ValidationTest {
     private JwtService jwtService;
     @MockitoBean
     private UserService userService;
+    @MockitoBean
+    private PasswordResetService passwordResetService;
     @MockitoBean
     private UserDetailsService userDetailsService;
     @MockitoBean
@@ -104,11 +107,12 @@ class ValidationTest {
     @Test
     void resetPasswordRejectsShortPassword() throws Exception {
         mockMvc.perform(post("/users/reset-password").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\": \"user@example.com\", \"password\": \"123\"}"))
+                        .content("{\"email\": \"user@example.com\", \"code\": \"12345\", \"password\": \"123\"}"))
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.code").value("The code must be 6 digits"))
                 .andExpect(jsonPath("$.errors.password").exists());
 
-        verify(userService, never()).changePassword(any(), any());
+        verifyNoInteractions(passwordResetService);
     }
 
     @Test

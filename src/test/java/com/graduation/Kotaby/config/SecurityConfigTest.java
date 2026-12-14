@@ -5,6 +5,7 @@ import com.graduation.Kotaby.controller.UserController;
 import com.graduation.Kotaby.entity.primary.User;
 import com.graduation.Kotaby.service.AccessService;
 import com.graduation.Kotaby.service.JwtService;
+import com.graduation.Kotaby.service.PasswordResetService;
 import com.graduation.Kotaby.service.MemorizationService;
 import com.graduation.Kotaby.service.StreakService;
 import com.graduation.Kotaby.service.TaskService;
@@ -55,6 +56,8 @@ class SecurityConfigTest {
     private JwtDecoder jwtDecoder;
     @MockitoBean
     private UserService userService;
+    @MockitoBean
+    private PasswordResetService passwordResetService;
     @MockitoBean
     private UserDetailsService userDetailsService;
     @MockitoBean
