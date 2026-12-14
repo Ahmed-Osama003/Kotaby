@@ -49,17 +49,12 @@ public class ModelServiceImpl implements ModelService {
 
         Map<String, Object> responseBody = response.getBody();
 
-        System.out.println("🔍 Model API response → " + responseBody);
-
         Object textValue = Optional
                 .ofNullable(responseBody.get("text"))
                 .orElse(responseBody.get("transcription"));
 
         if (textValue == null) {
-            throw new RuntimeException(
-                    "Model API did not return a 'text' or 'transcription' field. Full response: "
-                            + responseBody
-            );
+            throw new RuntimeException("Model API did not return a 'text' or 'transcription' field");
         }
         return textValue.toString();
     }

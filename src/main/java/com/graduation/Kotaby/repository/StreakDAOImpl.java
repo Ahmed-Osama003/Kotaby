@@ -41,8 +41,6 @@ public class StreakDAOImpl implements StreakDAO {
         LocalDate currentDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         LocalDate lastReadDate = streak.getLastRead().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         long dayDifference = ChronoUnit.DAYS.between(lastReadDate, currentDate);
-        System.out.println("Current date: " + currentDate + ", Last read: " + lastReadDate +
-                ", Day difference: " + dayDifference);
         if (dayDifference == 0) {
             return;
         } else if (dayDifference == 1) {

@@ -17,15 +17,12 @@ public class CheckerServiceImpl implements CheckerService {
 
     @Override
     public List<String> check(List<String> userWords, List<String> pageWords, int userID, int page) {
-        System.out.println("Checking words...");
         int lastWord = memorizationService.getLastWord(userID, page);
         int n = userWords.size();
         int m = pageWords.size();
-        System.out.println(lastWord + " " + n + " " + m);
         int l = 0, r = lastWord;
         List<String> correctWords = new ArrayList<>();
         while (l < n && r < m) {
-            System.out.println("Comparing: " + removeTashkeel(userWords.get(l)) + " with " + removeTashkeel(pageWords.get(r)));
             if (Objects.equals(removeTashkeel(userWords.get(l)), removeTashkeel(pageWords.get(r)))) {
                 correctWords.add(userWords.get(l));
                 l++;
@@ -39,7 +36,6 @@ public class CheckerServiceImpl implements CheckerService {
             }
         }
         memorizationService.save(userID, page, r);
-        correctWords.forEach(System.out::println);
         return correctWords;
     }
 
