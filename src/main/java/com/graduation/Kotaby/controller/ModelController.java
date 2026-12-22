@@ -33,13 +33,6 @@ public class ModelController {
         this.memorizationService = memorizationService;
     }
 
-    @GetMapping("/test-cors")
-    public ResponseEntity<Map<String, String>> testCorsEndpoint() {
-        Map<String, String> response = new HashMap<>();
-        response.put("message", "CORS is working!");
-        return ResponseEntity.ok(response);
-    }
-
     @PreAuthorize("@accessService.isCurrentUser(#userID)")
     @PostMapping(path = "/transcribe",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE,

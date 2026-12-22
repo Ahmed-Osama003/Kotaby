@@ -11,7 +11,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/hadith")
-@CrossOrigin(origins = "*")
 public class HadithController {
 
     private final HadithService hadithService;
