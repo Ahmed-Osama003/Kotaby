@@ -1,0 +1,57 @@
+name: kotaby
+
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/kotaby?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      DB_USERNAME: kotaby
+      DB_PASSWORD: kotaby
+      JWT_SECRET: local-development-only-secret-change-me
+      MODEL_API_URL: http://mock-model
+      MODEL_API_TOKEN: mock
+      CLOUDINARY_CLOUD_NAME: demo
+      CLOUDINARY_API_KEY: demo
+      CLOUDINARY_API_SECRET: demo
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_FROM: no-reply@kotaby.local
+      MAIL_SMTP_AUTH: "false"
+      MAIL_STARTTLS: "false"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+      mock-model:
+        condition: service_started
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: kotaby
+      MYSQL_USER: kotaby
+      MYSQL_PASSWORD: kotaby
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ukotaby -pkotaby --silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  mock-model:
+    image: nginx:alpine
+    volumes:
+      - ./docker/mock-model/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  mysql-data:
