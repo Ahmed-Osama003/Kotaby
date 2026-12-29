@@ -1,5 +1,6 @@
 package com.graduation.Kotaby.controller;
 
+import com.graduation.Kotaby.DTO.RecitationResult;
 import com.graduation.Kotaby.service.CheckerService;
 import com.graduation.Kotaby.service.MemorizationService;
 import com.graduation.Kotaby.service.ModelService;
@@ -45,11 +46,13 @@ public class ModelController {
         List<String> userWords = Arrays.asList(text.split(" "));
         List<String> pageWords = wordsService.getWordsByPage(page);
         
-        List<String> result = checkerService.check(userWords, pageWords, userID, page);
+        RecitationResult result = checkerService.check(userWords, pageWords, userID, page);
         
         Map<String, Object> response = new HashMap<>();
         response.put("transcription", text);
-        response.put("result", result);
+        response.put("result", result.correctWords());
+        response.put("words", result.words());
+        response.put("lastWord", result.lastWord());
         
         return ResponseEntity.ok(response);
     }
