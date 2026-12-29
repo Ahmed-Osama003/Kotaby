@@ -1,6 +1,7 @@
 package com.graduation.Kotaby.service;
 
 import com.graduation.Kotaby.DTO.AttemptResponse;
+import com.graduation.Kotaby.DTO.PageProgress;
 import com.graduation.Kotaby.DTO.RecitationResult;
 import com.graduation.Kotaby.DTO.RecitationStats;
 import com.graduation.Kotaby.DTO.RecitationTotals;
@@ -34,12 +35,14 @@ class RecitationServiceImplTest {
 
     @Mock
     private RecitationDAO recitationDAO;
+    @Mock
+    private ReviewService reviewService;
 
     private RecitationServiceImpl recitationService;
 
     @BeforeEach
     void setUp() {
-        recitationService = new RecitationServiceImpl(recitationDAO, Clock.fixed(NOW, ZoneOffset.UTC));
+        recitationService = new RecitationServiceImpl(recitationDAO, reviewService, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
@@ -48,7 +51,7 @@ class RecitationServiceImplTest {
                 new WordResult(WordStatus.CORRECT, "الْحَمْدُ", "الحمد", 0),
                 new WordResult(WordStatus.MISSING, "لِلَّهِ", null, 1),
                 new WordResult(WordStatus.WRONG, "رَبِّ", "ملك", 2),
-                new WordResult(WordStatus.EXTRA, null, "ملك", null)), 1);
+                new WordResult(WordStatus.EXTRA, null, "ملك", null)), 1, PageProgress.IN_PROGRESS);
 
         recitationService.save(1, 5, result);
 
@@ -64,13 +67,28 @@ class RecitationServiceImplTest {
         assertEquals(NOW, attempt.getCreatedAt());
         assertEquals(List.of("لِلَّهِ", "رَبِّ"), attempt.getMistakes().stream().map(RecitationMistake::getExpected).toList());
         assertSame(attempt, attempt.getMistakes().get(0).getAttempt());
+        verifyNoInteractions(reviewService);
+    }
+
+    @Test
+    void memorizedPageEntersTheReviewSchedule() {
+        recitationService.save(1, 5, resultWith(PageProgress.MEMORIZED));
+
+        verify(reviewService).startReviewing(1, 5);
+    }
+
+    @Test
+    void reviewedPageUpdatesItsSchedule() {
+        recitationService.save(1, 5, resultWith(PageProgress.REVIEWED));
+
+        verify(reviewService).recordReview(1, 5, 50.0);
     }
 
     @Test
     void doesNotSaveEmptyRecitation() {
-        recitationService.save(1, 5, new RecitationResult(List.of(), List.of(), 0));
+        recitationService.save(1, 5, new RecitationResult(List.of(), List.of(), 0, PageProgress.IN_PROGRESS));
 
-        verifyNoInteractions(recitationDAO);
+        verifyNoInteractions(recitationDAO, reviewService);
     }
 
     @Test
@@ -99,5 +117,11 @@ class RecitationServiceImplTest {
         when(recitationDAO.findAttempts(1, 0, 10)).thenReturn(List.of());
 
         assertEquals(new RecitationStats(0, 0, 0), recitationService.getStats(1));
+    }
+
+    private RecitationResult resultWith(PageProgress progress) {
+        return new RecitationResult(List.of("الحمد"), List.of(
+                new WordResult(WordStatus.CORRECT, "الْحَمْدُ", "الحمد", 0),
+                new WordResult(WordStatus.MISSING, "لِلَّهِ", null, 1)), 2, progress);
     }
 }

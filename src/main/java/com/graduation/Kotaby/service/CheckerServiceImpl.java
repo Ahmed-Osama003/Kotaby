@@ -1,5 +1,6 @@
 package com.graduation.Kotaby.service;
 
+import com.graduation.Kotaby.DTO.PageProgress;
 import com.graduation.Kotaby.DTO.RecitationResult;
 import com.graduation.Kotaby.DTO.WordResult;
 import com.graduation.Kotaby.DTO.WordStatus;
@@ -22,12 +23,14 @@ public class CheckerServiceImpl implements CheckerService {
 
     @Override
     public RecitationResult check(List<String> userWords, List<String> pageWords, int userID, int page) {
-        int start = Math.min(memorizationService.getLastWord(userID, page), pageWords.size());
+        int savedWord = memorizationService.getLastWord(userID, page);
+        boolean review = savedWord >= pageWords.size();
+        int start = review ? 0 : savedWord;
         List<Word> spoken = splitWords(userWords, 0);
         List<Word> expected = splitWords(pageWords, start);
 
         List<WordResult> words = align(spoken, expected);
-        int lastWord = findLastWord(words, expected, pageWords.size());
+        int lastWord = review ? pageWords.size() : findLastWord(words, expected, pageWords.size());
         List<String> correctWords = words.stream()
                 .takeWhile(word -> word.status() == WordStatus.CORRECT || word.status() == WordStatus.EXTRA)
                 .filter(word -> word.status() == WordStatus.CORRECT)
@@ -35,7 +38,15 @@ public class CheckerServiceImpl implements CheckerService {
                 .toList();
 
         memorizationService.save(userID, page, lastWord);
-        return new RecitationResult(correctWords, words, lastWord);
+        return new RecitationResult(correctWords, words, lastWord, findProgress(words, expected, review, lastWord == pageWords.size()));
+    }
+
+    private PageProgress findProgress(List<WordResult> words, List<Word> expected, boolean review, boolean completed) {
+        if (!review) {
+            return completed ? PageProgress.MEMORIZED : PageProgress.IN_PROGRESS;
+        }
+        long checkedWords = words.stream().filter(word -> word.status() != WordStatus.EXTRA).count();
+        return checkedWords == expected.size() ? PageProgress.REVIEWED : PageProgress.IN_PROGRESS;
     }
 
     private List<WordResult> align(List<Word> spoken, List<Word> expected) {

@@ -1,5 +1,6 @@
 package com.graduation.Kotaby.service;
 
+import com.graduation.Kotaby.DTO.PageProgress;
 import com.graduation.Kotaby.DTO.RecitationResult;
 import com.graduation.Kotaby.DTO.WordResult;
 import com.graduation.Kotaby.DTO.WordStatus;
@@ -111,12 +112,36 @@ class CheckerServiceImplTest {
     }
 
     @Test
-    void handlesSavedPositionAfterEndOfPage() {
+    void finishingThePageMarksItAsMemorized() {
+        when(memorizationService.getLastWord(1, 1)).thenReturn(4);
+
+        assertEquals(PageProgress.MEMORIZED, check("الرحمن الرحيم", PAGE).progress());
+    }
+
+    @Test
+    void unfinishedPageStaysInProgress() {
+        assertEquals(PageProgress.IN_PROGRESS, check("الحمد لله", PAGE).progress());
+    }
+
+    @Test
+    void memorizedPageIsReviewedFromTheStart() {
+        when(memorizationService.getLastWord(1, 1)).thenReturn(6);
+
+        RecitationResult result = check("الحمد لله ملك العالمين الرحمن الرحيم", PAGE);
+
+        assertStatuses(result, CORRECT, CORRECT, WRONG, CORRECT, CORRECT, CORRECT);
+        assertEquals(PageProgress.REVIEWED, result.progress());
+        assertSaved(result, 6);
+    }
+
+    @Test
+    void partOfThePageIsNotACompleteReview() {
         when(memorizationService.getLastWord(1, 1)).thenReturn(50);
 
-        RecitationResult result = check("الحمد", PAGE);
+        RecitationResult result = check("الحمد لله", PAGE);
 
-        assertStatuses(result, EXTRA);
+        assertStatuses(result, CORRECT, CORRECT);
+        assertEquals(PageProgress.IN_PROGRESS, result.progress());
         assertSaved(result, 6);
     }
 

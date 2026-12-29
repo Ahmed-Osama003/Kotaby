@@ -2,6 +2,7 @@ package com.graduation.Kotaby.service;
 
 import com.graduation.Kotaby.DTO.AttemptResponse;
 import com.graduation.Kotaby.DTO.FrequentMistake;
+import com.graduation.Kotaby.DTO.PageProgress;
 import com.graduation.Kotaby.DTO.RecitationResult;
 import com.graduation.Kotaby.DTO.RecitationStats;
 import com.graduation.Kotaby.DTO.RecitationTotals;
@@ -23,10 +24,12 @@ public class RecitationServiceImpl implements RecitationService {
     private static final int RECENT_ATTEMPTS = 10;
 
     private final RecitationDAO recitationDAO;
+    private final ReviewService reviewService;
     private final Clock clock;
 
-    public RecitationServiceImpl(RecitationDAO recitationDAO, Clock clock) {
+    public RecitationServiceImpl(RecitationDAO recitationDAO, ReviewService reviewService, Clock clock) {
         this.recitationDAO = recitationDAO;
+        this.reviewService = reviewService;
         this.clock = clock;
     }
 
@@ -44,6 +47,12 @@ public class RecitationServiceImpl implements RecitationService {
             }
         }
         recitationDAO.save(attempt);
+
+        if (result.progress() == PageProgress.MEMORIZED) {
+            reviewService.startReviewing(userId, page);
+        } else if (result.progress() == PageProgress.REVIEWED) {
+            reviewService.recordReview(userId, page, AttemptResponse.from(attempt).accuracy());
+        }
     }
 
     @Override
