@@ -9,6 +9,7 @@ import com.graduation.Kotaby.service.JwtService;
 import com.graduation.Kotaby.service.PasswordResetService;
 import com.graduation.Kotaby.service.MemorizationService;
 import com.graduation.Kotaby.service.ModelService;
+import com.graduation.Kotaby.service.RecitationService;
 import com.graduation.Kotaby.service.StreakService;
 import com.graduation.Kotaby.service.TaskService;
 import com.graduation.Kotaby.service.UserDetailsService;
@@ -40,7 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = {UserController.class, QuranController.class, StreakController.class,
-        TaskController.class, ModelController.class},
+        TaskController.class, ModelController.class, RecitationController.class},
         properties = {"jwt.secret=test-secret-that-is-long-enough-123", "jwt.expiration=1h"})
 @Import({SecurityConfig.class, JwtService.class, AccessService.class})
 class ValidationTest {
@@ -67,6 +68,8 @@ class ValidationTest {
     private ModelService modelService;
     @MockitoBean
     private CheckerService checkerService;
+    @MockitoBean
+    private RecitationService recitationService;
 
     @Test
     void registerRejectsInvalidData() throws Exception {
@@ -169,6 +172,16 @@ class ValidationTest {
                 .andExpect(jsonPath("$.errors.last").value("Word position cannot be negative"));
 
         verifyNoInteractions(memorizationService);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 101})
+    void recitationHistoryLimitMustBeInRange(int limit) throws Exception {
+        mockMvc.perform(get("/recitations/user/1?limit=" + limit).header(HttpHeaders.AUTHORIZATION, token()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.limit").value("Limit must be between 1 and 100"));
+
+        verifyNoInteractions(recitationService);
     }
 
     @Test

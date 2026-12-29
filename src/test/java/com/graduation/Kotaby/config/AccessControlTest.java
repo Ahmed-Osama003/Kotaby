@@ -2,6 +2,7 @@ package com.graduation.Kotaby.config;
 
 import com.graduation.Kotaby.controller.ModelController;
 import com.graduation.Kotaby.controller.QuranController;
+import com.graduation.Kotaby.controller.RecitationController;
 import com.graduation.Kotaby.controller.StreakController;
 import com.graduation.Kotaby.controller.TaskController;
 import com.graduation.Kotaby.controller.UserController;
@@ -13,6 +14,7 @@ import com.graduation.Kotaby.service.JwtService;
 import com.graduation.Kotaby.service.PasswordResetService;
 import com.graduation.Kotaby.service.MemorizationService;
 import com.graduation.Kotaby.service.ModelService;
+import com.graduation.Kotaby.service.RecitationService;
 import com.graduation.Kotaby.service.StreakService;
 import com.graduation.Kotaby.service.TaskService;
 import com.graduation.Kotaby.service.UserDetailsService;
@@ -42,7 +44,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = {UserController.class, QuranController.class, StreakController.class,
-        TaskController.class, ModelController.class},
+        TaskController.class, ModelController.class, RecitationController.class},
         properties = {"jwt.secret=test-secret-that-is-long-enough-123", "jwt.expiration=1h"})
 @Import({SecurityConfig.class, JwtService.class, AccessService.class})
 class AccessControlTest {
@@ -71,6 +73,8 @@ class AccessControlTest {
     private ModelService modelService;
     @MockitoBean
     private CheckerService checkerService;
+    @MockitoBean
+    private RecitationService recitationService;
 
     private final User owner = user(1);
     private final User otherUser = user(2);
@@ -95,7 +99,10 @@ class AccessControlTest {
             "GET, /tasks/user/1/summary",
             "DELETE, /tasks/user/1",
             "PUT, /tasks/10/complete",
-            "PUT, /tasks/10/progress?progress=50"
+            "PUT, /tasks/10/progress?progress=50",
+            "GET, /recitations/user/1",
+            "GET, /recitations/user/1/stats",
+            "GET, /recitations/user/1/mistakes"
     })
     void userCannotAccessAnotherUsersData(String method, String url) throws Exception {
         mockMvc.perform(request(HttpMethod.valueOf(method), url)
@@ -104,7 +111,7 @@ class AccessControlTest {
                         .content("{\"userName\": \"user\"}"))
                 .andExpect(status().isForbidden());
 
-        verifyNoInteractions(userService, streakService, memorizationService);
+        verifyNoInteractions(userService, streakService, memorizationService, recitationService);
         verify(taskService, never()).completeTask(anyInt());
         verify(taskService, never()).deleteUserTasks(anyInt());
     }
@@ -127,7 +134,10 @@ class AccessControlTest {
             "GET, /quran/progress/1",
             "GET, /tasks/user/1",
             "POST, /memo/save?id=1&page=1&last=5",
-            "PUT, /tasks/10/complete"
+            "PUT, /tasks/10/complete",
+            "GET, /recitations/user/1",
+            "GET, /recitations/user/1/stats",
+            "GET, /recitations/user/1/mistakes"
     })
     void userCanAccessOwnData(String method, String url) throws Exception {
         mockMvc.perform(request(HttpMethod.valueOf(method), url)

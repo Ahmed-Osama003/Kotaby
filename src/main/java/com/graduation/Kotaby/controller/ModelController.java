@@ -4,6 +4,7 @@ import com.graduation.Kotaby.DTO.RecitationResult;
 import com.graduation.Kotaby.service.CheckerService;
 import com.graduation.Kotaby.service.MemorizationService;
 import com.graduation.Kotaby.service.ModelService;
+import com.graduation.Kotaby.service.RecitationService;
 import com.graduation.Kotaby.service.WordsService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -26,12 +27,15 @@ public class ModelController {
     private final WordsService wordsService;
     private final CheckerService checkerService;
     private final MemorizationService memorizationService;
+    private final RecitationService recitationService;
 
-    public ModelController(ModelService modelService, WordsService wordsService, CheckerService checkerService, MemorizationService memorizationService) {
+    public ModelController(ModelService modelService, WordsService wordsService, CheckerService checkerService,
+                           MemorizationService memorizationService, RecitationService recitationService) {
         this.modelService = modelService;
         this.wordsService = wordsService;
         this.checkerService = checkerService;
         this.memorizationService = memorizationService;
+        this.recitationService = recitationService;
     }
 
     @PreAuthorize("@accessService.isCurrentUser(#userID)")
@@ -47,6 +51,7 @@ public class ModelController {
         List<String> pageWords = wordsService.getWordsByPage(page);
         
         RecitationResult result = checkerService.check(userWords, pageWords, userID, page);
+        recitationService.save(userID, page, result);
         
         Map<String, Object> response = new HashMap<>();
         response.put("transcription", text);
